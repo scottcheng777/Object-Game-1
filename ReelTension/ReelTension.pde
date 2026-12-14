@@ -107,7 +107,7 @@ void drawSky() {
 
   // sun timer
   float sunX = map(elapsed, 0, 60000, 100, 700);
-  float sunY = 170 - sin(map(elapsed, 0, 60000, 0, PI)) * 120;
+  float sunY = 170 - sin(map(elapsed, 0, 60000, 0, radians(180))) * 120;
   noStroke();
   fill(255, 220, 80);
   circle(sunX, sunY, 50);
@@ -206,12 +206,8 @@ void drawEndScreen() {
   rect(0, 0, width, height);
 
   fill(255);
-  textAlign(CENTER);
-  textSize(40);
-  text(endMessage, 400, 260);
-  textSize(20);
-  text("PRESS R OR CLICK TO RESTART", 400, 330);
-  textAlign(LEFT);
+  text(endMessage, 374, 300);
+  text("PRESS R OR CLICK TO RESTART", 322, 330);
 
   // restart button with play icon
   stroke(255);
