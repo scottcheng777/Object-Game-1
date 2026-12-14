@@ -3,9 +3,11 @@
 
 int state = 0;
 int startTime = 0;
+int elapsedTime = 0;
 int caughtCount = 0;
 int linesLeft = 3;
 boolean holdingSpace = false;
+boolean spaceLocked = false;
 float castPower = 0;
 String endMessage = "";
 Hook playerHook;
@@ -29,11 +31,15 @@ void setup() {
 }
 
 void draw() {
+  // timer only runs while playing
+  if (state == 0) {
+    elapsedTime = millis() - startTime;
+  }
   drawSky();
 
   if (state == 0) {
     // charge cast
-    if (holdingSpace && playerHook.hookState == 0) {
+    if (holdingSpace && !spaceLocked && playerHook.hookState == 0) {
       castPower = castPower + 1.5;
       castPower = constrain(castPower, 0, 100);
     }
@@ -91,8 +97,7 @@ void updateCamera() {
 }
 
 void drawSky() {
-  int elapsed = millis() - startTime;
-  elapsed = constrain(elapsed, 0, 60000);
+  int elapsed = constrain(elapsedTime, 0, 60000);
 
   // sunset sky
   float r = map(elapsed, 0, 60000, 135, 255);
@@ -189,7 +194,7 @@ void checkEndConditions() {
   if (caughtCount >= 5) {
     state = 1;
     endMessage = "YOU WIN";
-  } else if (linesLeft <= 0 || millis() - startTime > 60000) {
+  } else if (linesLeft <= 0 || elapsedTime > 60000) {
     state = 2;
     endMessage = "GAME OVER";
   }
@@ -201,16 +206,20 @@ void drawEndScreen() {
   rect(0, 0, width, height);
 
   fill(255);
+  textAlign(CENTER);
   textSize(40);
-  text(endMessage, 320, 260);
+  text(endMessage, 400, 260);
   textSize(20);
-  text("PRESS R TO RESTART", 280, 330);
+  text("PRESS R OR CLICK TO RESTART", 400, 330);
+  textAlign(LEFT);
 
-  // restart button
+  // restart button with play icon
   stroke(255);
   fill(80, 160, 220);
   rect(btnX, btnY, btnW, btnH);
   noStroke();
+  fill(255);
+  triangle(392, 363, 392, 387, 412, 375);
 }
 
 // fish struggles during the top half of a sine wave
@@ -227,9 +236,11 @@ void resetGame() {
   linesLeft = 3;
   castPower = 0;
   holdingSpace = false;
+  spaceLocked = false;
   endMessage = "";
   camX = 0;
   startTime = millis();
+  elapsedTime = 0;
   playerHook.resetHook();
   state = 0;
 }
@@ -248,6 +259,7 @@ void keyPressed() {
 void keyReleased() {
   if (key == ' ') {
     holdingSpace = false;
+    spaceLocked = false;
     // cast
     if (state == 0 && playerHook.hookState == 0 && castPower > 5) {
       playerHook.cast(castPower);

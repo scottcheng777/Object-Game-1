@@ -29,6 +29,9 @@ class Hook {
     hookState = 0;
     tension = 0;
     hasFish = false;
+    // stop a held space from charging the next cast
+    castPower = 0;
+    spaceLocked = holdingSpace;
   }
 
   void applyForce(PVector force) {
@@ -37,7 +40,7 @@ class Hook {
 
   void cast(float power) {
     float speed = map(power, 0, 100, 3, 16);
-    velocity = new PVector(speed, -speed * 0.6);
+    velocity = new PVector(speed, -speed * 0.45);
     hookState = 1;
   }
 
