@@ -10,7 +10,6 @@ class Fish {
   float noiseTime;
   int fishState;
   int direction;
-  boolean isCaught;
 
   Fish(float startX, float startY, float r) {
     position = new PVector(startX, startY);
@@ -25,7 +24,6 @@ class Fish {
     noiseTime = random(100);
     fishState = 0;
     direction = 1;
-    isCaught = false;
   }
 
   void update(Hook targetHook) {
@@ -37,44 +35,44 @@ class Fish {
         away.mult(struggleForce);
         targetHook.applyForce(away);
       }
-      position.set(targetHook.position.x, targetHook.position.y);
-      return;
-    }
-
-    float d = dist(position.x, position.y, targetHook.position.x, targetHook.position.y);
-
-    // swim to hook
-    if (targetHook.hookState == 2 && !targetHook.hasFish && d < 200) {
-      fishState = 1;
-      PVector steer = PVector.sub(targetHook.position, position);
-      steer.normalize();
-      steer.mult(0.1);
-      acceleration.add(steer);
+      position.x = targetHook.position.x;
+      position.y = targetHook.position.y;
     } else {
-      fishState = 0;
-      noiseTime = noiseTime + 0.01;
-      velocity.y = map(noise(noiseTime), 0, 1, -1, 1);
-      if (abs(velocity.x) < 0.8) {
-        velocity.x = direction * 1.2;
+      float d = dist(position.x, position.y, targetHook.position.x, targetHook.position.y);
+
+      // steer toward a free hook nearby
+      if (targetHook.hookState == 2 && !targetHook.hasFish && d < 200) {
+        fishState = 1;
+        PVector steer = PVector.sub(targetHook.position, position);
+        steer.normalize();
+        steer.mult(0.1);
+        acceleration.add(steer);
+      } else {
+        fishState = 0;
+        noiseTime = noiseTime + 0.01;
+        velocity.y = map(noise(noiseTime), 0, 1, -1, 1);
+        if (abs(velocity.x) < 0.8) {
+          velocity.x = direction * 1.2;
+        }
       }
-    }
 
-    velocity.add(acceleration);
-    velocity.limit(maxSpeed);
-    position.add(velocity);
-    acceleration.mult(0);
+      velocity.add(acceleration);
+      velocity.limit(maxSpeed);
+      position.add(velocity);
+      acceleration.mult(0);
 
-    if (position.x < radius || position.x > worldWidth - radius) {
-      velocity.x = velocity.x * -1;
-    }
-    position.x = constrain(position.x, radius, worldWidth - radius);
-    position.y = constrain(position.y, 200, height - radius);
+      if (position.x < radius || position.x > worldWidth - radius) {
+        velocity.x = velocity.x * -1;
+      }
+      position.x = constrain(position.x, radius, worldWidth - radius);
+      position.y = constrain(position.y, 200, height - radius);
 
-    // bite
-    if (targetHook.hookState == 2 && !targetHook.hasFish && d < radius + targetHook.radius) {
-      fishState = 2;
-      targetHook.hasFish = true;
-      targetHook.hookState = 3;
+      // circle collision, only one fish can bite
+      if (targetHook.hookState == 2 && !targetHook.hasFish && d < radius + targetHook.radius) {
+        fishState = 2;
+        targetHook.hasFish = true;
+        targetHook.hookState = 3;
+      }
     }
   }
 

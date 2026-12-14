@@ -22,7 +22,8 @@ class Hook {
   }
 
   void resetHook() {
-    position.set(rodTip.x, rodTip.y);
+    position.x = rodTip.x;
+    position.y = rodTip.y;
     velocity.mult(0);
     acceleration.mult(0);
     hookState = 0;
@@ -46,70 +47,70 @@ class Hook {
 
   void update() {
     if (hookState == 0) {
-      position.set(rodTip.x, rodTip.y);
-      return;
-    }
-
-    if (hookState == 1) {
-      // gravity
-      applyForce(new PVector(0, 0.3));
-    } else if (hookState == 2) {
-      // sink
-      applyForce(new PVector(0, 0.05));
-      // reel in
-      if (holdingSpace) {
+      position.x = rodTip.x;
+      position.y = rodTip.y;
+    } else {
+      if (hookState == 1) {
+        // gravity
+        applyForce(new PVector(0, 0.3));
+      } else if (hookState == 2) {
+        // sink
+        applyForce(new PVector(0, 0.05));
+        // reel in
+        if (holdingSpace) {
+          PVector toTip = PVector.sub(rodTip, position);
+          toTip.normalize();
+          toTip.mult(0.4);
+          applyForce(toTip);
+        }
+      } else if (hookState == 3) {
+        // tug of war
         PVector toTip = PVector.sub(rodTip, position);
         toTip.normalize();
-        toTip.mult(0.4);
-        applyForce(toTip);
-      }
-    } else if (hookState == 3) {
-      // tug of war
-      PVector toTip = PVector.sub(rodTip, position);
-      toTip.normalize();
-      if (holdingSpace) {
-        toTip.mult(0.7);
-        applyForce(toTip);
-        if (fishStruggling()) {
-          tension = tension + 1.2;
+        if (holdingSpace) {
+          toTip.mult(0.7);
+          applyForce(toTip);
+          if (fishStruggling()) {
+            tension = tension + 1.2;
+          } else {
+            tension = tension + 0.3;
+          }
         } else {
-          tension = tension + 0.3;
+          tension = tension - 0.8;
         }
-      } else {
-        tension = tension - 0.8;
+        tension = constrain(tension, 0, 100);
       }
-      tension = constrain(tension, 0, 100);
-    }
 
-    velocity.add(acceleration);
-    velocity.limit(maxSpeed);
-    position.add(velocity);
-    acceleration.mult(0);
+      velocity.add(acceleration);
+      velocity.limit(maxSpeed);
+      position.add(velocity);
+      acceleration.mult(0);
 
-    // water drag
-    if (hookState >= 2) {
-      velocity.mult(0.9);
-    }
+      // water drag
+      if (hookState >= 2) {
+        velocity.mult(0.9);
+      }
 
-    if (hookState == 1 && position.x > worldWidth - radius) {
-      position.x = worldWidth - radius;
-      velocity.x = velocity.x * -0.5;
-    }
+      if (hookState == 1 && position.x > worldWidth - radius) {
+        position.x = worldWidth - radius;
+        velocity.x = velocity.x * -0.5;
+      }
 
-    // hit water
-    if (hookState == 1 && position.y >= 180) {
-      velocity.mult(0.2);
-      hookState = 2;
-    }
+      // hit water
+      if (hookState == 1 && position.y >= 180) {
+        velocity.mult(0.2);
+        hookState = 2;
+      }
 
-    if (hookState >= 2) {
-      position.x = constrain(position.x, radius, worldWidth - radius);
-      position.y = constrain(position.y, 180, height - radius);
-    }
+      if (hookState >= 2) {
+        position.x = constrain(position.x, radius, worldWidth - radius);
+        position.y = constrain(position.y, 180, height - radius);
+      }
 
-    // back at boat
-    if (hookState == 2 && holdingSpace && nearBoat()) {
-      resetHook();
+      // back at boat
+      if (hookState == 2 && holdingSpace && nearBoat()) {
+        resetHook();
+      }
     }
   }
 

@@ -52,7 +52,6 @@ void draw() {
           playerHook.resetHook();
         } else if (playerHook.nearBoat()) {
           // caught
-          f.isCaught = true;
           caughtCount = caughtCount + 1;
           school.remove(i);
           school.add(new Fish(random(300, worldWidth - 50), random(300, 560), 15));
@@ -86,7 +85,7 @@ void updateCamera() {
   if (playerHook.hookState != 0) {
     targetX = playerHook.position.x - width / 2;
   }
-  // smooth follow
+  // ease the camera toward the hook
   camX = camX + (targetX - camX) * 0.08;
   camX = constrain(camX, 0, worldWidth - width);
 }
@@ -214,7 +213,7 @@ void drawEndScreen() {
   noStroke();
 }
 
-// fish struggle timing
+// fish struggles during the top half of a sine wave
 boolean fishStruggling() {
   return sin(frameCount * 0.05) > 0;
 }
