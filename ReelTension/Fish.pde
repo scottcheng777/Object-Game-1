@@ -29,7 +29,47 @@ class Fish {
   }
 
   void update(Hook targetHook) {
-    // step 3
+    if (fishState == 2) {
+      // step 4: fish pulls away
+      position.set(targetHook.position.x, targetHook.position.y);
+      return;
+    }
+
+    float d = dist(position.x, position.y, targetHook.position.x, targetHook.position.y);
+
+    // swim to hook
+    if (targetHook.hookState == 2 && !targetHook.hasFish && d < 200) {
+      fishState = 1;
+      PVector steer = PVector.sub(targetHook.position, position);
+      steer.normalize();
+      steer.mult(0.1);
+      acceleration.add(steer);
+    } else {
+      fishState = 0;
+      noiseTime = noiseTime + 0.01;
+      velocity.y = map(noise(noiseTime), 0, 1, -1, 1);
+      if (abs(velocity.x) < 0.8) {
+        velocity.x = direction * 1.2;
+      }
+    }
+
+    velocity.add(acceleration);
+    velocity.limit(maxSpeed);
+    position.add(velocity);
+    acceleration.mult(0);
+
+    if (position.x < radius || position.x > worldWidth - radius) {
+      velocity.x = velocity.x * -1;
+    }
+    position.x = constrain(position.x, radius, worldWidth - radius);
+    position.y = constrain(position.y, 200, height - radius);
+
+    // bite
+    if (targetHook.hookState == 2 && !targetHook.hasFish && d < radius + targetHook.radius) {
+      fishState = 2;
+      targetHook.hasFish = true;
+      targetHook.hookState = 3;
+    }
   }
 
   void display() {

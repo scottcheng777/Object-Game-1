@@ -39,7 +39,21 @@ void draw() {
     }
     playerHook.update();
 
-    // step 3
+    // loop backward for remove
+    for (int i = school.size() - 1; i >= 0; i--) {
+      Fish f = school.get(i);
+      f.update(playerHook);
+
+      // step 4: line snaps
+      if (f.fishState == 2 && playerHook.nearBoat()) {
+        // caught
+        f.isCaught = true;
+        caughtCount = caughtCount + 1;
+        school.remove(i);
+        school.add(new Fish(random(300, worldWidth - 50), random(300, 560), 15));
+        playerHook.resetHook();
+      }
+    }
 
     updateCamera();
   }
