@@ -30,7 +30,13 @@ class Fish {
 
   void update(Hook targetHook) {
     if (fishState == 2) {
-      // step 4: fish pulls away
+      // fish pulls away
+      if (fishStruggling()) {
+        PVector away = PVector.sub(targetHook.position, targetHook.rodTip);
+        away.normalize();
+        away.mult(struggleForce);
+        targetHook.applyForce(away);
+      }
       position.set(targetHook.position.x, targetHook.position.y);
       return;
     }

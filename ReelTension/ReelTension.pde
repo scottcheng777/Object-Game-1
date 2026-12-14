@@ -44,17 +44,22 @@ void draw() {
       Fish f = school.get(i);
       f.update(playerHook);
 
-      // step 4: line snaps
-      if (f.fishState == 2 && playerHook.nearBoat()) {
-        // caught
-        f.isCaught = true;
-        caughtCount = caughtCount + 1;
-        school.remove(i);
-        school.add(new Fish(random(300, worldWidth - 50), random(300, 560), 15));
-        playerHook.resetHook();
+      if (f.fishState == 2) {
+        if (playerHook.tension >= 100) {
+          // line snaps
+          linesLeft = linesLeft - 1;
+          f.fishState = 0;
+          playerHook.resetHook();
+        } else if (playerHook.nearBoat()) {
+          // caught
+          f.isCaught = true;
+          caughtCount = caughtCount + 1;
+          school.remove(i);
+          school.add(new Fish(random(300, worldWidth - 50), random(300, 560), 15));
+          playerHook.resetHook();
+        }
       }
     }
-
     updateCamera();
   }
 
@@ -209,6 +214,11 @@ void drawEndScreen() {
   noStroke();
 }
 
+// fish struggle timing
+boolean fishStruggling() {
+  return sin(frameCount * 0.05) > 0;
+}
+
 void resetGame() {
   school.clear();
   for (int i = 0; i < 8; i++) {
@@ -228,13 +238,6 @@ void resetGame() {
 void keyPressed() {
   if (key == ' ') {
     holdingSpace = true;
-  }
-  // test keys, remove later
-  if (key == 'c') {
-    caughtCount = caughtCount + 1;
-  }
-  if (key == 'x') {
-    linesLeft = linesLeft - 1;
   }
   if (key == 'r' || key == 'R') {
     if (state != 0) {

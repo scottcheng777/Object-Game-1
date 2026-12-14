@@ -64,13 +64,21 @@ class Hook {
         applyForce(toTip);
       }
     } else if (hookState == 3) {
-      // reel fish in, step 4 adds tension
+      // tug of war
+      PVector toTip = PVector.sub(rodTip, position);
+      toTip.normalize();
       if (holdingSpace) {
-        PVector toTip = PVector.sub(rodTip, position);
-        toTip.normalize();
         toTip.mult(0.7);
         applyForce(toTip);
+        if (fishStruggling()) {
+          tension = tension + 1.2;
+        } else {
+          tension = tension + 0.3;
+        }
+      } else {
+        tension = tension - 0.8;
       }
+      tension = constrain(tension, 0, 100);
     }
 
     velocity.add(acceleration);
