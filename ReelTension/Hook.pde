@@ -17,7 +17,7 @@ class Hook {
     velocity = new PVector(0, 0);
     acceleration = new PVector(0, 0);
     radius = 6;
-    maxSpeed = 15;
+    maxSpeed = 20;
     resetHook();
   }
 
@@ -30,13 +30,73 @@ class Hook {
     hasFish = false;
   }
 
+  void applyForce(PVector force) {
+    acceleration.add(force);
+  }
+
   void cast(float power) {
-    // step 2
+    float speed = map(power, 0, 100, 3, 16);
+    velocity = new PVector(speed, -speed * 0.6);
+    hookState = 1;
+  }
+
+  boolean nearBoat() {
+    return dist(position.x, position.y, rodTip.x, 185) < 30;
   }
 
   void update() {
-    // step 2
-    // step 4
+    if (hookState == 0) {
+      position.set(rodTip.x, rodTip.y);
+      return;
+    }
+
+    if (hookState == 1) {
+      // gravity
+      applyForce(new PVector(0, 0.3));
+    } else if (hookState == 2) {
+      // sink
+      applyForce(new PVector(0, 0.05));
+      // reel in
+      if (holdingSpace) {
+        PVector toTip = PVector.sub(rodTip, position);
+        toTip.normalize();
+        toTip.mult(0.4);
+        applyForce(toTip);
+      }
+    } else if (hookState == 3) {
+      // step 4
+    }
+
+    velocity.add(acceleration);
+    velocity.limit(maxSpeed);
+    position.add(velocity);
+    acceleration.mult(0);
+
+    // water drag
+    if (hookState >= 2) {
+      velocity.mult(0.9);
+    }
+
+    if (hookState == 1 && position.x > worldWidth - radius) {
+      position.x = worldWidth - radius;
+      velocity.x = velocity.x * -0.5;
+    }
+
+    // hit water
+    if (hookState == 1 && position.y >= 180) {
+      velocity.mult(0.2);
+      hookState = 2;
+    }
+
+    if (hookState >= 2) {
+      position.x = constrain(position.x, radius, worldWidth - radius);
+      position.y = constrain(position.y, 180, height - radius);
+    }
+
+    // back at boat
+    if (hookState == 2 && holdingSpace && nearBoat()) {
+      resetHook();
+    }
   }
 
   void display() {

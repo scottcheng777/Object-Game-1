@@ -11,6 +11,10 @@ String endMessage = "";
 Hook playerHook;
 ArrayList<Fish> school;
 
+// camera
+float worldWidth = 1600;
+float camX = 0;
+
 // restart button
 float btnX = 300;
 float btnY = 350;
@@ -25,19 +29,32 @@ void setup() {
 }
 
 void draw() {
-  drawWorld();
+  drawSky();
 
   if (state == 0) {
-    // step 2
-
-    // loop backward
-    for (int i = school.size() - 1; i >= 0; i--) {
-      Fish f = school.get(i);
-      // step 3
-      f.display();
+    // charge cast
+    if (holdingSpace && playerHook.hookState == 0) {
+      castPower = castPower + 1.5;
+      castPower = constrain(castPower, 0, 100);
     }
+    playerHook.update();
 
-    playerHook.display();
+    // step 3
+
+    updateCamera();
+  }
+
+  // draw world with camera
+  pushMatrix();
+  translate(-camX, 0);
+  drawLake();
+  for (int i = 0; i < school.size(); i++) {
+    school.get(i).display();
+  }
+  playerHook.display();
+  popMatrix();
+
+  if (state == 0) {
     drawHUD();
     checkEndConditions();
   } else {
@@ -45,7 +62,17 @@ void draw() {
   }
 }
 
-void drawWorld() {
+void updateCamera() {
+  float targetX = 0;
+  if (playerHook.hookState != 0) {
+    targetX = playerHook.position.x - width / 2;
+  }
+  // smooth follow
+  camX = camX + (targetX - camX) * 0.08;
+  camX = constrain(camX, 0, worldWidth - width);
+}
+
+void drawSky() {
   int elapsed = millis() - startTime;
   elapsed = constrain(elapsed, 0, 60000);
 
@@ -61,9 +88,20 @@ void drawWorld() {
   noStroke();
   fill(255, 220, 80);
   circle(sunX, sunY, 50);
+}
+
+void drawLake() {
+  noStroke();
 
   fill(30, 90, 160, 200);
-  rect(0, 180, width, height - 180);
+  rect(0, 180, worldWidth, height - 180);
+
+  // seaweed
+  fill(40, 140, 80);
+  for (int i = 0; i < 8; i++) {
+    float x = 100 + i * 200;
+    triangle(x - 15, height, x + 15, height, x, height - 70);
+  }
 
   // boat and fisher
   fill(120, 70, 30);
@@ -159,14 +197,15 @@ void drawEndScreen() {
 
 void resetGame() {
   school.clear();
-  for (int i = 0; i < 6; i++) {
-    school.add(new Fish(random(50, width - 50), random(250, 560), 15));
+  for (int i = 0; i < 8; i++) {
+    school.add(new Fish(random(300, worldWidth - 50), random(250, 560), 15));
   }
   caughtCount = 0;
   linesLeft = 3;
   castPower = 0;
   holdingSpace = false;
   endMessage = "";
+  camX = 0;
   startTime = millis();
   playerHook.resetHook();
   state = 0;
@@ -193,7 +232,11 @@ void keyPressed() {
 void keyReleased() {
   if (key == ' ') {
     holdingSpace = false;
-    // step 2
+    // cast
+    if (state == 0 && playerHook.hookState == 0 && castPower > 5) {
+      playerHook.cast(castPower);
+    }
+    castPower = 0;
   }
 }
 
