@@ -71,15 +71,15 @@ class Hook {
         PVector toTip = PVector.sub(rodTip, position);
         toTip.normalize();
         if (holdingSpace) {
-          toTip.mult(0.7);
+          toTip.mult(0.55);
           applyForce(toTip);
           if (fishStruggling()) {
-            tension = tension + 1.2;
+            tension = tension + 1.8;
           } else {
             tension = tension + 0.3;
           }
         } else {
-          tension = tension - 0.8;
+          tension = tension - 0.9;
         }
         tension = constrain(tension, 0, 100);
       }

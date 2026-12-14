@@ -20,7 +20,7 @@ class Fish {
     acceleration = new PVector(0, 0);
     radius = r;
     maxSpeed = 2;
-    struggleForce = 0.25;
+    struggleForce = 0.3;
     noiseTime = random(100);
     fishState = 0;
     direction = 1;
@@ -87,15 +87,20 @@ class Fish {
     translate(position.x, position.y);
     scale(direction, 1);
     noStroke();
-    if (fishState == 2) {
-      fill(255, 110, 60);
+    // bright red and shaking means the fish is struggling
+    float shakeY = 0;
+    if (fishState == 2 && fishStruggling()) {
+      fill(255, 40, 40);
+      shakeY = sin(frameCount * 1.2) * 3;
+    } else if (fishState == 2) {
+      fill(255, 130, 60);
     } else {
       fill(255, 170, 60);
     }
-    ellipse(0, 0, radius * 2.4, radius * 1.4);
-    triangle(-radius, 0, -radius * 1.8, -radius * 0.7, -radius * 1.8, radius * 0.7);
+    ellipse(0, shakeY, radius * 2.4, radius * 1.4);
+    triangle(-radius, shakeY, -radius * 1.8, shakeY - radius * 0.7, -radius * 1.8, shakeY + radius * 0.7);
     fill(0);
-    circle(radius * 0.6, -radius * 0.2, 4);
+    circle(radius * 0.6, shakeY - radius * 0.2, 4);
     popMatrix();
   }
 }
