@@ -1,0 +1,207 @@
+// Reel Tension
+// state: 0 = play, 1 = win, 2 = lose
+
+int state = 0;
+int startTime = 0;
+int caughtCount = 0;
+int linesLeft = 3;
+boolean holdingSpace = false;
+float castPower = 0;
+String endMessage = "";
+Hook playerHook;
+ArrayList<Fish> school;
+
+// restart button
+float btnX = 300;
+float btnY = 350;
+float btnW = 200;
+float btnH = 50;
+
+void setup() {
+  size(800, 600);
+  playerHook = new Hook(170, 130);
+  school = new ArrayList<Fish>();
+  resetGame();
+}
+
+void draw() {
+  drawWorld();
+
+  if (state == 0) {
+    // step 2
+
+    // loop backward
+    for (int i = school.size() - 1; i >= 0; i--) {
+      Fish f = school.get(i);
+      // step 3
+      f.display();
+    }
+
+    playerHook.display();
+    drawHUD();
+    checkEndConditions();
+  } else {
+    drawEndScreen();
+  }
+}
+
+void drawWorld() {
+  int elapsed = millis() - startTime;
+  elapsed = constrain(elapsed, 0, 60000);
+
+  // sunset sky
+  float r = map(elapsed, 0, 60000, 135, 255);
+  float g = map(elapsed, 0, 60000, 206, 110);
+  float b = map(elapsed, 0, 60000, 235, 60);
+  background(r, g, b);
+
+  // sun timer
+  float sunX = map(elapsed, 0, 60000, 100, 700);
+  float sunY = 170 - sin(map(elapsed, 0, 60000, 0, PI)) * 120;
+  noStroke();
+  fill(255, 220, 80);
+  circle(sunX, sunY, 50);
+
+  fill(30, 90, 160, 200);
+  rect(0, 180, width, height - 180);
+
+  // boat and fisher
+  fill(120, 70, 30);
+  quad(70, 175, 170, 175, 155, 200, 85, 200);
+  fill(40);
+  rect(112, 140, 14, 35);
+  fill(240, 200, 160);
+  circle(119, 132, 16);
+  stroke(60, 40, 20);
+  strokeWeight(3);
+  line(124, 152, playerHook.rodTip.x, playerHook.rodTip.y);
+  strokeWeight(1);
+  noStroke();
+}
+
+void drawHUD() {
+  noStroke();
+
+  // fish caught
+  for (int i = 0; i < 5; i++) {
+    float x = 40 + i * 40;
+    float y = 30;
+    if (i < caughtCount) {
+      fill(255, 170, 60);
+    } else {
+      fill(120);
+    }
+    ellipse(x, y, 26, 14);
+    triangle(x - 12, y, x - 20, y - 7, x - 20, y + 7);
+  }
+
+  // lines left
+  for (int i = 0; i < 3; i++) {
+    float x = width - 40 - i * 30;
+    if (i < linesLeft) {
+      fill(255);
+    } else {
+      fill(80);
+    }
+    rect(x, 18, 18, 24);
+  }
+
+  // charge bar and tension bar
+  float barHeight = 200;
+  stroke(255);
+  noFill();
+  rect(20, 250, 20, barHeight);
+  rect(760, 250, 20, barHeight);
+  noStroke();
+
+  float chargeH = map(castPower, 0, 100, 0, barHeight);
+  fill(80, 220, 120);
+  rect(20, 250 + barHeight - chargeH, 20, chargeH);
+
+  float tensionH = map(playerHook.tension, 0, 100, 0, barHeight);
+  if (playerHook.tension < 40) {
+    fill(255);
+  } else if (playerHook.tension < 75) {
+    fill(255, 220, 0);
+  } else {
+    fill(255, 0, 0);
+  }
+  rect(760, 250 + barHeight - tensionH, 20, tensionH);
+}
+
+void checkEndConditions() {
+  if (caughtCount >= 5) {
+    state = 1;
+    endMessage = "YOU WIN";
+  } else if (linesLeft <= 0 || millis() - startTime > 60000) {
+    state = 2;
+    endMessage = "GAME OVER";
+  }
+}
+
+void drawEndScreen() {
+  noStroke();
+  fill(0, 160);
+  rect(0, 0, width, height);
+
+  fill(255);
+  textSize(40);
+  text(endMessage, 320, 260);
+  textSize(20);
+  text("PRESS R TO RESTART", 280, 330);
+
+  // restart button
+  stroke(255);
+  fill(80, 160, 220);
+  rect(btnX, btnY, btnW, btnH);
+  noStroke();
+}
+
+void resetGame() {
+  school.clear();
+  for (int i = 0; i < 6; i++) {
+    school.add(new Fish(random(50, width - 50), random(250, 560), 15));
+  }
+  caughtCount = 0;
+  linesLeft = 3;
+  castPower = 0;
+  holdingSpace = false;
+  endMessage = "";
+  startTime = millis();
+  playerHook.resetHook();
+  state = 0;
+}
+
+void keyPressed() {
+  if (key == ' ') {
+    holdingSpace = true;
+  }
+  // test keys, remove later
+  if (key == 'c') {
+    caughtCount = caughtCount + 1;
+  }
+  if (key == 'x') {
+    linesLeft = linesLeft - 1;
+  }
+  if (key == 'r' || key == 'R') {
+    if (state != 0) {
+      resetGame();
+    }
+  }
+}
+
+void keyReleased() {
+  if (key == ' ') {
+    holdingSpace = false;
+    // step 2
+  }
+}
+
+void mousePressed() {
+  if (state != 0) {
+    // click restart button
+    if (mouseX > btnX && mouseX < btnX + btnW && mouseY > btnY && mouseY < btnY + btnH) {
+      resetGame();
+    }
+  }
+}
